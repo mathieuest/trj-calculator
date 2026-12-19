@@ -21,7 +21,6 @@
       "matches": [
         "https://*.betclic.fr/*",
         "https://*.unibet.fr/*",
-        "https://*.parionssport.fdj.fr/*",
         "https://*.winamax.fr/*"
       ],
       "js": ["dist/main.js"]

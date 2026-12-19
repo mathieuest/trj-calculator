@@ -1,14 +1,4 @@
 // Sélecteurs vérifiés sur le DOM réel de chaque plateforme.
-// Unibet et ParionsSport utilisent le même front (balises psel-*).
-const PSEL = {
-  hosts: ["unibet.fr", "enligne.parionssport.fdj.fr"],
-  isMatchPage: (url) => /\/\d+\//.test(url),
-  matchMarketSelector: "psel-row-col",
-  listMarketSelector: "psel-event-main",
-  oddsSelector: ".psel-outcome__data",
-  insertSelector: "psel-row-col",
-};
-
 export const SITES = [
   {
     hosts: ["betclic.fr"],
@@ -26,7 +16,14 @@ export const SITES = [
     oddsSelector: ".odd-button-value",
     insertSelector: null,
   },
-  PSEL,
+  {
+    hosts: ["unibet.fr"],
+    isMatchPage: (url) => /\/\d+\//.test(url),
+    matchMarketSelector: "psel-row-col",
+    listMarketSelector: "psel-event-main",
+    oddsSelector: ".psel-outcome__data",
+    insertSelector: "psel-row-col",
+  },
 ];
 
 export function getSite(hostname) {
