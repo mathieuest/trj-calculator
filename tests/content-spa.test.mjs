@@ -122,6 +122,34 @@ for (const fixture of FIXTURES) {
     assert.equal(clone.querySelectorAll(".trj-injected").length, 1);
   });
 
+  test(`content.js gère suppression et re-rendu d'un marché (${fixture.name})`, async (t) => {
+    const page = await openPage(
+      fixture.listMarketHtml(ODDS).repeat(2),
+      fixture.listUrl
+    );
+    t.after(() => page.cleanup());
+    const { document } = page;
+
+    await waitFor(() => document.querySelectorAll(".trj-injected").length === 2);
+    const markets = document.querySelectorAll(site.listMarketSelector);
+    markets[1].querySelector(".trj-injected").remove();
+    markets[0].remove();
+    await waitFor(
+      () =>
+        document.querySelectorAll(site.listMarketSelector).length === 1 &&
+        document.querySelectorAll(".trj-injected").length === 1
+    );
+
+    const newOdds = ["2,00", "3,20", "4,10"];
+    document.body.innerHTML = fixture.listMarketHtml(newOdds);
+    await waitFor(
+      () =>
+        document.querySelectorAll(".trj-injected").length === 1 &&
+        document.querySelector(".trj-injected").textContent ===
+          `TRJ: ${calculateTRJ(newOdds)}`
+    );
+  });
+
   test(`content.js gère replaceState, popstate, hashchange et les cycles liste ↔ match (${fixture.name})`, async (t) => {
     const listOdds = ["1,85", "3,20", "4,10"];
     const page = await openPage(
