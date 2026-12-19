@@ -1,70 +1,107 @@
-import { calculateAndDisplayTRJ } from "./trjCalculator.js";
-import { observeBetclicMarkets } from "./trjBetclic.js";
-import { observeWinamaxMarkets } from "./trjWinamax.js";
-import { observeUnibetMarkets } from "./trjUnibet.js";
-import { observeParionsSportMarkets } from "./trjParionssport.js";
-import { monitorURLChange } from "./urlMonitor.js";
+import { getSite } from "./sites.js";
+import { updateMatchTRJ } from "./trjCalculator.js";
+import { updateMarketsTRJ, removeInjectedTRJ } from "./trjMarkets.js";
+import { removeTRJWidget } from "./widget.js";
 
-function isParionsSportMatchPage(url) {
-  const match = url.match(/\/(\d+)\//);
-  return match ? match[1] : null;
-}
+let currentUrl = window.location.href;
+let refreshTimer;
 
-function isBetclicMatchPage(url) {
-  const match = url.match(/-m(\d{4,})/);
-  return match ? match[1] : null;
-}
+function refresh() {
+  if (window.location.href !== currentUrl) {
+    currentUrl = window.location.href;
+    removeTRJWidget();
+    removeInjectedTRJ();
+  }
 
-function handlePageLogic() {
-  const hostname = window.location.hostname;
-  const currentUrl = window.location.href;
+  const site = getSite(window.location.hostname);
+  if (!site) return;
 
-  console.log(`Host: ${hostname}, URL: ${currentUrl}`);
-
-  if (hostname.includes("betclic.fr")) {
-    const isMatchPage = isBetclicMatchPage(currentUrl);
-
-    if (isMatchPage) {
-      calculateAndDisplayTRJ(true);
-    } else {
-      observeBetclicMarkets(); // Utilisation de la nouvelle fonction
-      calculateAndDisplayTRJ(false); // Page listant plusieurs matchs
-    }
-  } else if (hostname.includes("winamax.fr")) {
-    const isMatchPage = currentUrl.includes("match");
-
-    if (isMatchPage) {
-      calculateAndDisplayTRJ(true); // Page de match unique
-    } else {
-      observeWinamaxMarkets();
-      calculateAndDisplayTRJ(false); // Page listant plusieurs matchs
-    }
-  } else if (hostname.includes("unibet.fr")) {
-    const isMatchPage = currentUrl.includes("event");
-
-    if (isMatchPage) {
-      calculateAndDisplayTRJ(true); // Page de match unique
-    } else {
-      console.log("Observation des marchés Unibet démarrée");
-      observeUnibetMarkets();
-      calculateAndDisplayTRJ(false); // Page listant plusieurs matchs
-    }
-  } else if (hostname.includes("enligne.parionssport.fdj.fr")) {
-    const isMatchPage = isParionsSportMatchPage(currentUrl);
-
-    if (isMatchPage) {
-      calculateAndDisplayTRJ(true); // Page de match unique
-    } else {
-      observeParionsSportMarkets();
-      calculateAndDisplayTRJ(false); // Page listant plusieurs matchs
-    }
+  if (site.isMatchPage(currentUrl)) {
+    updateMatchTRJ(site);
+  } else {
+    removeTRJWidget();
+    updateMarketsTRJ(site);
   }
 }
 
-window.addEventListener("load", function () {
-  console.log("Page complètement chargée");
-  handlePageLogic();
+function scheduleRefresh() {
+  if (refreshTimer) return;
+  refreshTimer = setTimeout(() => {
+    refreshTimer = null;
+    refresh();
+  }, 100);
+}
 
-  // Surveiller les changements d'URL pour appliquer la logique TRJ
-  monitorURLChange(handlePageLogic);
-});
+function nodeTouchesAny(node, selectors) {
+  if (!node || node.nodeType !== Node.ELEMENT_NODE) return false;
+  return selectors.some(
+    (selector) =>
+      node.matches(selector) || Boolean(node.querySelector(selector))
+  );
+}
+
+function isRelevantMutation(mutation, site) {
+  if (window.location.href !== currentUrl) return true;
+
+  const target =
+    mutation.target.nodeType === Node.ELEMENT_NODE
+      ? mutation.target
+      : mutation.target.parentElement;
+
+  if (target?.closest("#trj-widget, .trj-injected")) return false;
+
+  const selectors = [
+    site.oddsSelector,
+    site.matchMarketSelector,
+    site.listMarketSelector,
+  ];
+
+  if (mutation.type === "characterData") {
+    return Boolean(target?.closest(site.oddsSelector));
+  }
+
+  if (target?.closest(site.oddsSelector)) return true;
+
+  const changedNodes = [...mutation.addedNodes, ...mutation.removedNodes];
+  return changedNodes.some(
+    (node) =>
+      nodeTouchesAny(node, selectors) &&
+      !(node.nodeType === Node.ELEMENT_NODE &&
+        node.matches(".trj-injected, #trj-widget"))
+  );
+}
+
+function init() {
+  refresh();
+
+  new MutationObserver((mutations) => {
+    const site = getSite(window.location.hostname);
+    if (!site) return;
+    if (mutations.some((mutation) => isRelevantMutation(mutation, site))) {
+      scheduleRefresh();
+    }
+  }).observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
+
+  window.addEventListener("popstate", scheduleRefresh);
+  window.addEventListener("hashchange", scheduleRefresh);
+
+  // Détecte aussi les navigations pushState/replaceState sans mutation DOM.
+  setInterval(() => {
+    if (window.location.href !== currentUrl) scheduleRefresh();
+  }, 500);
+}
+
+if (!window.__trjCalculatorInitialized) {
+  window.__trjCalculatorInitialized = true;
+
+  // Un script injecté après l'événement load doit démarrer tout de suite.
+  if (document.readyState === "complete") {
+    init();
+  } else {
+    window.addEventListener("load", init, { once: true });
+  }
+}

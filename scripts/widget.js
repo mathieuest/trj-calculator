@@ -1,19 +1,13 @@
 export function getTRJColor(trj) {
-  const trjValue = parseFloat(trj.replace("%", ""));
+  const trjValue = parseFloat(trj);
 
-  if (trjValue < 80) {
-    return "#FF0000"; // Rouge pour TRJ défavorable
-  } else if (trjValue >= 80 && trjValue < 90) {
-    return "#FFA500"; // Orange pour TRJ correct
-  } else if (trjValue >= 90 && trjValue <= 100) {
-    return "#008000"; // Vert pour TRJ favorable
-  } else if (trjValue > 100) {
-    return "#0000FF"; // Bleu pour situation de surebet
-  }
+  if (trjValue < 80) return "#FF0000"; // Rouge pour TRJ défavorable
+  if (trjValue < 90) return "#FFA500"; // Orange pour TRJ correct
+  if (trjValue <= 100) return "#008000"; // Vert pour TRJ favorable
+  return "#0000FF"; // Bleu pour situation de surebet
 }
 
 export function createOrUpdateTRJWidget(trj) {
-  console.log("crea widget");
   let widget = document.getElementById("trj-widget");
 
   if (!widget) {
@@ -31,7 +25,13 @@ export function createOrUpdateTRJWidget(trj) {
     document.body.appendChild(widget);
   }
 
-  const backgroundColor = getTRJColor(trj);
-  widget.style.backgroundColor = backgroundColor;
+  if (widget.dataset.trj === trj) return;
+  widget.dataset.trj = trj;
+  widget.style.backgroundColor = getTRJColor(trj);
   widget.innerHTML = `<strong>TRJ Calculé :</strong> ${trj}`;
+}
+
+export function removeTRJWidget() {
+  const widget = document.getElementById("trj-widget");
+  if (widget) widget.remove();
 }

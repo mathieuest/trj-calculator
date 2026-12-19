@@ -15,7 +15,6 @@ L'extension fonctionne sur les sites de paris suivants :
 
 - [Betclic](https://www.betclic.fr/)
 - [Unibet](https://www.unibet.fr/)
-- [ParionsSport](https://enligne.parionssport.fdj.fr/)
 - [Winamax](https://www.winamax.fr/)
 
 ## Comment ça fonctionne
@@ -41,7 +40,7 @@ L'extension fonctionne sur les sites de paris suivants :
 
 ## Utilisation
 
-- Accédez à l'un des sites de paris pris en charge (Betclic, Unibet, ParionsSport, Winamax).
+- Accédez à l'un des sites de paris pris en charge (Betclic, Unibet, Winamax).
 - Rendez-vous sur la page d'un match.
 - Fonctionne pour les résultats des matchs de Tennis, Football, Basket, Baseball, Beach-volley, Boxe, MMA, Rugby, Volleyball, Badminton et Snooker.
 - Le TRJ est calculé et affiché directement sur la page de l'événement sélectionné.
