@@ -1,12 +1,11 @@
 const path = require("path");
 const TerserPlugin = require("terser-webpack-plugin");
-const glob = require("glob");
 
 module.exports = {
   mode: "production",
-  entry: glob.sync(path.resolve(__dirname, "scripts/**/*.js")), // Utiliser path.resolve
+  entry: path.resolve(__dirname, "scripts/content.js"),
   output: {
-    filename: "[name].js",
+    filename: "main.js",
     path: path.resolve(__dirname, "dist"),
   },
   optimization: {

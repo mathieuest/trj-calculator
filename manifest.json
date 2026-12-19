@@ -3,7 +3,16 @@
   "name": "TRJ Calculator",
   "version": "1.0",
   "description": "Calculer le Taux de Retour aux Joueurs sur les sites des bookmakers.",
-  "permissions": ["activeTab", "scripting", "webNavigation"],
+  "permissions": ["activeTab", "scripting"],
+  "action": {
+    "default_title": "TRJ Calculator",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
   "background": {
     "service_worker": "background.js"
   },
