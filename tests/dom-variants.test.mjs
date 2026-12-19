@@ -163,3 +163,43 @@ for (const fixture of FIXTURES) {
     );
   });
 }
+
+test("Winamax : le DOM réel d'une page match active expose .bet-group-template et calcule le TRJ", () => {
+  const odds = ["1,02", "22", "50"];
+  const outcome = (label, odd) => `
+    <div class="sc-kMEpbU eofkvN sc-dLKNRh sKNpq">
+      <div class="sc-iCunDJ fzeTMz bet-group-outcome-odd">
+        <div class="sc-elomxs jPRUfW sc-kBcFBM bXqlju odd-button-wrapper">
+          <div class="sc-tSoMJ clSlbV">
+            <div class="sc-kLTbJr gTMiQy">${label}</div>
+            <div class="sc-hYtBJs lhDVJR">
+              <span class="sc-dcbbvR kXHjvY odd-button-value"><span class="sc-kodNMj dGbPco">${odd}</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const html = `
+    <div class="sc-fhgOCp cIWELj sc-jCYNcM bJoFHr">
+      <div class="sc-koVVCZ hUEWjN bet-group-template">
+        ${outcome("FC Barcelone", odds[0])}
+        ${outcome("Match nul", odds[1])}
+        ${outcome("Real Sociedad", odds[2])}
+      </div>
+    </div>`;
+
+  const site = getSite("www.winamax.fr");
+  const document = setDocument(html);
+  const market = document.querySelector(site.matchMarketSelector);
+
+  assert.ok(market, "sélecteur match Winamax introuvable sur le DOM live");
+  const read = readOdds(market, site.oddsSelector);
+  assert.deepEqual(read.odds, odds);
+  assert.equal(read.invalidOdd, false);
+
+  updateMatchTRJ(site);
+  const widgets = document.querySelectorAll("#trj-widget");
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].textContent, `TRJ Calculé : ${calculateTRJ(odds)}`);
+});
