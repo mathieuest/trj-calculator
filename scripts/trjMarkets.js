@@ -2,63 +2,59 @@ import { calculateTRJ } from "./trjCalculator.js";
 import { getTRJColor } from "./widget.js";
 import { readOdds } from "./domUtils.js";
 
-const observedSites = new Set();
+const TRJ_CLASS = "trj-injected";
 
-function appendTRJ(marketElement, site, text, color) {
-  const trjElement = document.createElement("div");
-  trjElement.textContent = text;
-  trjElement.style.fontWeight = "bold";
-  trjElement.style.marginTop = "10px";
-  trjElement.style.textAlign = "center";
-  trjElement.style.color = color;
-
-  const target =
-    (site.insertSelector &&
-      marketElement.querySelector(site.insertSelector)) ||
-    marketElement;
-  target.appendChild(trjElement);
+export function removeInjectedTRJ() {
+  document
+    .querySelectorAll("." + TRJ_CLASS)
+    .forEach((element) => element.remove());
 }
 
-// Retourne true quand le marché est traité (ou inutile), false si le rendu est incomplet.
-function addTRJToMarket(marketElement, site) {
+function updateMarketTRJ(marketElement, site) {
   const { odds, invalidOdd } = readOdds(marketElement, site.oddsSelector);
+  let trjElement = marketElement.querySelector("." + TRJ_CLASS);
+
+  let text;
+  let color;
 
   if (invalidOdd) {
-    console.log("Cote invalide détectée. TRJ non calculable pour ce match.");
-    appendTRJ(marketElement, site, "TRJ: Non calculable", "#FF0000");
-    return true;
+    text = "TRJ: Non calculable";
+    color = "#FF0000";
+  } else if (odds.length === 2 || odds.length === 3) {
+    const trj = calculateTRJ(odds);
+    text = `TRJ: ${trj}`;
+    color = getTRJColor(trj);
+  } else {
+    if (trjElement) trjElement.remove();
+    return;
   }
 
-  if (odds.length > 3) return true;
-  if (odds.length < 2) return false;
+  if (!trjElement) {
+    trjElement = document.createElement("div");
+    trjElement.className = TRJ_CLASS;
+    trjElement.style.fontWeight = "bold";
+    trjElement.style.marginTop = "10px";
+    trjElement.style.textAlign = "center";
 
-  const trj = calculateTRJ(odds);
-  appendTRJ(marketElement, site, `TRJ: ${trj}`, getTRJColor(trj));
-  return true;
+    const target =
+      (site.insertSelector &&
+        marketElement.querySelector(site.insertSelector)) ||
+      marketElement;
+    target.appendChild(trjElement);
+  }
+
+  if (trjElement.dataset.trj === text) return;
+  trjElement.dataset.trj = text;
+  trjElement.textContent = text;
+  trjElement.style.color = color;
 }
 
-function processMarkets(site) {
+export function updateMarketsTRJ(site) {
   document.querySelectorAll(site.listMarketSelector).forEach((marketElement) => {
-    if (marketElement.hasAttribute("data-trj-processed")) return;
-
     try {
-      if (addTRJToMarket(marketElement, site)) {
-        marketElement.setAttribute("data-trj-processed", "true");
-      }
+      updateMarketTRJ(marketElement, site);
     } catch (error) {
       console.error("Erreur lors du traitement d'un marché:", error);
     }
-  });
-}
-
-export function observeMarkets(site) {
-  processMarkets(site);
-
-  if (observedSites.has(site)) return;
-  observedSites.add(site);
-
-  new MutationObserver(() => processMarkets(site)).observe(document.body, {
-    childList: true,
-    subtree: true,
   });
 }

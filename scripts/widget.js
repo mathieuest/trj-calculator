@@ -25,6 +25,13 @@ export function createOrUpdateTRJWidget(trj) {
     document.body.appendChild(widget);
   }
 
+  if (widget.dataset.trj === trj) return;
+  widget.dataset.trj = trj;
   widget.style.backgroundColor = getTRJColor(trj);
   widget.innerHTML = `<strong>TRJ Calculé :</strong> ${trj}`;
+}
+
+export function removeTRJWidget() {
+  const widget = document.getElementById("trj-widget");
+  if (widget) widget.remove();
 }

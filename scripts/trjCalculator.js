@@ -1,5 +1,5 @@
-import { getOdds } from "./domUtils.js";
-import { createOrUpdateTRJWidget } from "./widget.js";
+import { readOdds } from "./domUtils.js";
+import { createOrUpdateTRJWidget, removeTRJWidget } from "./widget.js";
 
 export function calculateTRJ(odds) {
   const inverseSum = odds.reduce(
@@ -9,26 +9,18 @@ export function calculateTRJ(odds) {
   return ((1 / inverseSum) * 100).toFixed(2) + "%";
 }
 
-export function calculateAndDisplayTRJ(site) {
-  getOdds(site)
-    .then(({ odds, invalidOdd }) => {
-      if (invalidOdd) {
-        console.log("Cote invalide détectée. TRJ non calculable pour ce match.");
-        return;
-      }
+export function updateMatchTRJ(site) {
+  const marketBlock = document.querySelector(site.matchMarketSelector);
+  if (!marketBlock) {
+    removeTRJWidget();
+    return;
+  }
 
-      if (odds.length !== 2 && odds.length !== 3) {
-        console.log(
-          `Nombre de cotes détectées : ${odds.length}. Deux ou trois cotes sont nécessaires pour calculer un TRJ.`
-        );
-        return;
-      }
+  const { odds, invalidOdd } = readOdds(marketBlock, site.oddsSelector);
+  if (invalidOdd || (odds.length !== 2 && odds.length !== 3)) {
+    removeTRJWidget();
+    return;
+  }
 
-      const trj = calculateTRJ(odds);
-      console.log("TRJ calculé : " + trj);
-      createOrUpdateTRJWidget(trj);
-    })
-    .catch((error) => {
-      console.error("Erreur lors de l'obtention des cotes:", error);
-    });
+  createOrUpdateTRJWidget(calculateTRJ(odds));
 }
