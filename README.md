@@ -1,13 +1,16 @@
-# TRJ Calculator
+# TRJ Radar
+
+**Le TRJ sous vos yeux.**
 
 ## Description
 
-TRJ Calculator est une extension Chrome qui permet de calculer automatiquement le Taux de Retour aux Joueurs (TRJ) sur les sites de bookmakers. L'extension analyse les cotes disponibles pour un match donné et calcule le TRJ afin de fournir à l'utilisateur une évaluation rapide de la rentabilité potentielle d'un pari.
+TRJ Radar affiche automatiquement le Taux de Retour aux Joueurs (TRJ) des marchés paris sportifs sur Betclic, Winamax et Unibet. Sur les pages match, un encart coloré indique le TRJ du marché principal. Dans les listes de matchs, le TRJ s'affiche sur chaque marché pour comparer les cotes en un coup d'œil.
 
 ## Fonctionnalités
 
 - Calcul automatique du TRJ pour les paris à 2 ou 3 issues.
-- Affichage d'une évaluation du TRJ directement sur la page du match concerné
+- Affichage du TRJ sur la page du match et sur les marchés des listes.
+- Mise à jour automatique des cotes et calcul 100 % local.
 
 ## Sites supportés
 
@@ -49,3 +52,4 @@ L'extension fonctionne sur les sites de paris suivants :
 
 - L'extension se base sur la structure du DOM des sites pris en charge. Si la structure de ces sites change, l'extension peut nécessiter une mise à jour pour continuer de fonctionner.
 - La compatibilité avec les futures versions de Chrome peut nécessiter des ajustements si les politiques de sécurité changent.
+- TRJ Radar est une extension indépendante, non affiliée à Betclic, Winamax ou Unibet.
