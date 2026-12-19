@@ -32,10 +32,55 @@ function scheduleRefresh() {
   }, 100);
 }
 
+function nodeTouchesAny(node, selectors) {
+  if (!node || node.nodeType !== Node.ELEMENT_NODE) return false;
+  return selectors.some(
+    (selector) =>
+      node.matches(selector) || Boolean(node.querySelector(selector))
+  );
+}
+
+function isRelevantMutation(mutation, site) {
+  if (window.location.href !== currentUrl) return true;
+
+  const target =
+    mutation.target.nodeType === Node.ELEMENT_NODE
+      ? mutation.target
+      : mutation.target.parentElement;
+
+  if (target?.closest("#trj-widget, .trj-injected")) return false;
+
+  const selectors = [
+    site.oddsSelector,
+    site.matchMarketSelector,
+    site.listMarketSelector,
+  ];
+
+  if (mutation.type === "characterData") {
+    return Boolean(target?.closest(site.oddsSelector));
+  }
+
+  if (target?.closest(site.oddsSelector)) return true;
+
+  const changedNodes = [...mutation.addedNodes, ...mutation.removedNodes];
+  return changedNodes.some(
+    (node) =>
+      nodeTouchesAny(node, selectors) &&
+      !(node.nodeType === Node.ELEMENT_NODE &&
+        node.matches(".trj-injected, #trj-widget"))
+  );
+}
+
 function init() {
   refresh();
 
-  new MutationObserver(scheduleRefresh).observe(document.body, {
+  new MutationObserver((mutations) => {
+    const site = getSite(window.location.hostname);
+    if (!site) return;
+    if (mutations.some((mutation) => isRelevantMutation(mutation, site))) {
+      scheduleRefresh();
+    }
+  }).observe(document.body, {
     childList: true,
     subtree: true,
     characterData: true,
