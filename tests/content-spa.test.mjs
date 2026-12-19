@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { JSDOM } from "jsdom";
+import { getSite } from "../scripts/sites.js";
 import { FIXTURES } from "./fixtures.mjs";
 import { calculateTRJ } from "../scripts/trjCalculator.js";
 
-const UNIBET = FIXTURES.find((fixture) => fixture.name === "Unibet");
 const ODDS = ["1,85", "3,20", "4,10"];
 let importCounter = 0;
 
@@ -17,6 +17,14 @@ async function waitFor(assertion, timeout = 1500) {
     await sleep(20);
   }
   assert.fail("Condition non remplie avant expiration");
+}
+
+function setOddsText(element, value) {
+  let leaf = element;
+  while (leaf.firstElementChild) leaf = leaf.firstElementChild;
+  const textNode = [...leaf.childNodes].find((node) => node.nodeType === 3);
+  assert.ok(textNode, "nœud texte de cote introuvable");
+  textNode.nodeValue = value;
 }
 
 async function openPage(html, url) {
@@ -63,113 +71,130 @@ async function openPage(html, url) {
   };
 }
 
-test("content.js met à jour une cote sans doublon", async (t) => {
-  const page = await openPage(UNIBET.listMarketHtml(ODDS), UNIBET.listUrl);
-  t.after(() => page.cleanup());
-  const { document } = page;
-  const market = document.querySelector("psel-event-main");
+for (const fixture of FIXTURES) {
+  const site = getSite(fixture.hostname);
 
-  await waitFor(() => market.querySelectorAll(".trj-injected").length === 1);
-  assert.equal(
-    market.querySelector(".trj-injected").textContent,
-    `TRJ: ${calculateTRJ(ODDS)}`
-  );
+  test(`content.js met à jour une cote sans doublon (${fixture.name})`, async (t) => {
+    const page = await openPage(fixture.listMarketHtml(ODDS), fixture.listUrl);
+    t.after(() => page.cleanup());
+    const { document } = page;
+    const market = document.querySelector(site.listMarketSelector);
 
-  const oddsElement = market.querySelector(".psel-outcome__data");
-  oddsElement.firstChild.nodeValue = "2,00";
+    await waitFor(() => market.querySelectorAll(".trj-injected").length === 1);
+    assert.equal(
+      market.querySelector(".trj-injected").textContent,
+      `TRJ: ${calculateTRJ(ODDS)}`
+    );
 
-  const updatedOdds = ["2,00", "3,20", "4,10"];
-  await waitFor(
-    () =>
-      market.querySelector(".trj-injected")?.textContent ===
-      `TRJ: ${calculateTRJ(updatedOdds)}`
-  );
-  assert.equal(market.querySelectorAll(".trj-injected").length, 1);
-});
+    setOddsText(market.querySelector(site.oddsSelector), "2,00");
 
-test("content.js ignore les mutations non utiles et traite les marchés ajoutés", async (t) => {
-  const page = await openPage(UNIBET.listMarketHtml(ODDS), UNIBET.listUrl);
-  t.after(() => page.cleanup());
-  const { document } = page;
-  const market = document.querySelector("psel-event-main");
+    const updatedOdds = ["2,00", "3,20", "4,10"];
+    await waitFor(
+      () =>
+        market.querySelector(".trj-injected")?.textContent ===
+        `TRJ: ${calculateTRJ(updatedOdds)}`
+    );
+    assert.equal(market.querySelectorAll(".trj-injected").length, 1);
+  });
 
-  await waitFor(() => market.querySelectorAll(".trj-injected").length === 1);
-  market.querySelector(".trj-injected").remove();
+  test(`content.js ignore les mutations non utiles et traite les marchés ajoutés (${fixture.name})`, async (t) => {
+    const page = await openPage(fixture.listMarketHtml(ODDS), fixture.listUrl);
+    t.after(() => page.cleanup());
+    const { document } = page;
+    const market = document.querySelector(site.listMarketSelector);
 
-  const noise = document.createElement("div");
-  noise.textContent = "bruit";
-  document.body.appendChild(noise);
-  await sleep(200);
-  assert.equal(document.querySelectorAll(".trj-injected").length, 0);
+    await waitFor(() => market.querySelectorAll(".trj-injected").length === 1);
+    market.querySelector(".trj-injected").remove();
 
-  const oddsElement = market.querySelector(".psel-outcome__data");
-  oddsElement.firstChild.nodeValue = "2,00";
-  await waitFor(() => document.querySelectorAll(".trj-injected").length === 1);
+    const noise = document.createElement("div");
+    noise.textContent = "bruit";
+    document.body.appendChild(noise);
+    await sleep(200);
+    assert.equal(document.querySelectorAll(".trj-injected").length, 0);
 
-  const clone = market.cloneNode(true);
-  clone.querySelectorAll(".trj-injected").forEach((element) => element.remove());
-  document.body.appendChild(clone);
-  await waitFor(() => document.querySelectorAll(".trj-injected").length === 2);
-  assert.equal(clone.querySelectorAll(".trj-injected").length, 1);
-});
+    setOddsText(market.querySelector(site.oddsSelector), "2,00");
+    await waitFor(() => document.querySelectorAll(".trj-injected").length === 1);
 
-test("content.js nettoie et rafraîchit sur navigation SPA", async (t) => {
-  const page = await openPage(UNIBET.listMarketHtml(ODDS), UNIBET.listUrl);
-  t.after(() => page.cleanup());
-  const { document, window } = page;
+    const clone = market.cloneNode(true);
+    clone.querySelectorAll(".trj-injected").forEach((element) => element.remove());
+    document.body.appendChild(clone);
+    await waitFor(() => document.querySelectorAll(".trj-injected").length === 2);
+    assert.equal(clone.querySelectorAll(".trj-injected").length, 1);
+  });
 
-  await waitFor(() => document.querySelectorAll(".trj-injected").length === 1);
+  test(`content.js gère replaceState, popstate, hashchange et les cycles liste ↔ match (${fixture.name})`, async (t) => {
+    const listOdds = ["1,85", "3,20", "4,10"];
+    const page = await openPage(
+      fixture.listMarketHtml(listOdds).repeat(2),
+      fixture.listUrl
+    );
+    t.after(() => page.cleanup());
+    const { document, window } = page;
 
-  window.history.pushState({}, "", UNIBET.matchUrl);
-  page.tickInterval();
-  await waitFor(
-    () =>
-      document.querySelectorAll(".trj-injected").length === 0 &&
-      document.querySelectorAll("#trj-widget").length === 1
-  );
-  assert.equal(
-    document.querySelector("#trj-widget").textContent,
-    `TRJ Calculé : ${calculateTRJ(ODDS)}`
-  );
+    await waitFor(() => document.querySelectorAll(".trj-injected").length === 2);
+    for (const element of document.querySelectorAll(".trj-injected")) {
+      assert.equal(element.textContent, `TRJ: ${calculateTRJ(listOdds)}`);
+    }
 
-  const matchOdds = ["2,10", "3,10", "3,40"];
-  document.body.innerHTML = UNIBET.matchMarketHtml(matchOdds);
-  await waitFor(
-    () =>
-      document.querySelector("#trj-widget")?.textContent ===
-      `TRJ Calculé : ${calculateTRJ(matchOdds)}`
-  );
-  assert.equal(document.querySelectorAll("#trj-widget").length, 1);
-  assert.equal(document.querySelectorAll(".trj-injected").length, 0);
+    // Liste -> match via pushState + popstate, sans mutation DOM préalable.
+    window.history.pushState({}, "", fixture.matchUrl);
+    window.dispatchEvent(new window.PopStateEvent("popstate"));
+    await waitFor(() => document.querySelectorAll(".trj-injected").length === 0);
 
-  const listOdds = ["2,00", "3,20", "4,10"];
-  window.history.pushState({}, "", UNIBET.listUrl);
-  document.body.innerHTML = UNIBET.listMarketHtml(listOdds);
-  await waitFor(
-    () =>
-      document.querySelectorAll(".trj-injected").length === 1 &&
-      document.querySelectorAll("#trj-widget").length === 0
-  );
-  const market = document.querySelector("psel-event-main");
-  assert.equal(market.querySelectorAll(".trj-injected").length, 1);
-  assert.equal(
-    market.querySelector(".trj-injected").textContent,
-    `TRJ: ${calculateTRJ(listOdds)}`
-  );
+    const matchOdds = ["2,10", "3,10", "3,40"];
+    document.body.innerHTML = fixture.matchMarketHtml(matchOdds);
+    await waitFor(
+      () =>
+        document.querySelector("#trj-widget")?.textContent ===
+        `TRJ Calculé : ${calculateTRJ(matchOdds)}`
+    );
+    assert.equal(document.querySelectorAll("#trj-widget").length, 1);
+    assert.equal(document.querySelectorAll(".trj-injected").length, 0);
 
-  window.history.pushState({}, "", UNIBET.matchUrl);
-  page.tickInterval();
-  await waitFor(
-    () =>
-      document.querySelectorAll(".trj-injected").length === 0 &&
-      document.querySelectorAll("#trj-widget").length === 1
-  );
-  window.history.pushState({}, "", UNIBET.listUrl);
-  page.tickInterval();
-  await waitFor(
-    () =>
-      document.querySelectorAll(".trj-injected").length === 1 &&
-      document.querySelectorAll("#trj-widget").length === 0
-  );
-  assert.equal(document.querySelectorAll(".trj-injected").length, 1);
-});
+    // Match -> liste via replaceState, détecté par l'intervalle de contrôle d'URL.
+    window.history.replaceState({}, "", fixture.listUrl);
+    page.tickInterval();
+    await waitFor(() => document.querySelectorAll("#trj-widget").length === 0);
+
+    const listOdds2 = ["2,00", "3,20", "4,10"];
+    document.body.innerHTML = fixture.listMarketHtml(listOdds2).repeat(2);
+    await waitFor(
+      () =>
+        document.querySelectorAll(".trj-injected").length === 2 &&
+        document.querySelectorAll("#trj-widget").length === 0
+    );
+    for (const element of document.querySelectorAll(".trj-injected")) {
+      assert.equal(element.textContent, `TRJ: ${calculateTRJ(listOdds2)}`);
+    }
+
+    // Liste -> match via hashchange.
+    window.history.pushState({}, "", `${fixture.matchUrl}#live`);
+    window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+    await waitFor(() => document.querySelectorAll(".trj-injected").length === 0);
+
+    const matchOdds2 = ["2,20", "3,00", "3,80"];
+    document.body.innerHTML = fixture.matchMarketHtml(matchOdds2);
+    await waitFor(
+      () =>
+        document.querySelector("#trj-widget")?.textContent ===
+        `TRJ Calculé : ${calculateTRJ(matchOdds2)}`
+    );
+    assert.equal(document.querySelectorAll("#trj-widget").length, 1);
+    assert.equal(document.querySelectorAll(".trj-injected").length, 0);
+
+    // Match -> liste via popstate, puis vérification d'absence de doublon.
+    window.history.pushState({}, "", `${fixture.listUrl}#retour`);
+    window.dispatchEvent(new window.PopStateEvent("popstate"));
+    await waitFor(() => document.querySelectorAll("#trj-widget").length === 0);
+
+    document.body.innerHTML = fixture.listMarketHtml(listOdds).repeat(2);
+    await waitFor(
+      () =>
+        document.querySelectorAll(".trj-injected").length === 2 &&
+        document.querySelectorAll("#trj-widget").length === 0
+    );
+    for (const element of document.querySelectorAll(".trj-injected")) {
+      assert.equal(element.textContent, `TRJ: ${calculateTRJ(listOdds)}`);
+    }
+  });
+}
