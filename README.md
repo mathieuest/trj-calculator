@@ -1,10 +1,28 @@
 # TRJ Radar
 
+<p align="center">
+  <img src="branding/trj-radar-128.png" alt="Logo TRJ Radar" width="96">
+</p>
+
 **Le TRJ sous vos yeux.**
 
 TRJ Radar est une extension Chrome qui affiche le Taux de Retour aux Joueurs (TRJ) des marchés paris sportifs sur Betclic, Winamax et Unibet, directement dans la page consultée.
 
 L'extension est indépendante et non affiliée à Betclic, Winamax ou Unibet.
+
+## Aperçu
+
+### Betclic — page match
+
+![Encart TRJ Calculé sur une page match Betclic](store/screenshots/01-match-betclic.png)
+
+### Winamax — liste des marchés
+
+![TRJ affiché sous un marché de la liste Winamax](store/screenshots/02-liste-winamax.png)
+
+### Unibet — page match
+
+![Encart TRJ Calculé sur une page match Unibet](store/screenshots/03-match-unibet.png)
 
 ## Fonctionnalités
 
