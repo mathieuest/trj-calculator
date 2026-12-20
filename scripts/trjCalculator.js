@@ -1,5 +1,9 @@
 import { readOdds } from "./domUtils.js";
-import { createOrUpdateTRJWidget, removeTRJWidget } from "./widget.js";
+import {
+  createOrUpdateTRJWidget,
+  removeTRJWidget,
+  TRJ_SUSPENDED,
+} from "./widget.js";
 
 export function calculateTRJ(odds) {
   const inverseSum = odds.reduce(
@@ -16,9 +20,21 @@ export function updateMatchTRJ(site) {
     return;
   }
 
-  const { odds, invalidOdd } = readOdds(marketBlock, site.oddsSelector);
-  if (invalidOdd || (odds.length !== 2 && odds.length !== 3)) {
+  const { odds, invalidOdd, invalidCount } = readOdds(
+    marketBlock,
+    site.oddsSelector
+  );
+  const outcomeCount = odds.length + invalidCount;
+  if (outcomeCount !== 2 && outcomeCount !== 3) {
     removeTRJWidget();
+    return;
+  }
+
+  if (invalidOdd) {
+    createOrUpdateTRJWidget(TRJ_SUSPENDED.value, {
+      label: TRJ_SUSPENDED.label,
+      color: TRJ_SUSPENDED.color,
+    });
     return;
   }
 
