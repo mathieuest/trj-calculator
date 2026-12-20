@@ -4,7 +4,7 @@
   "description": "## Description",
   "main": "background.js",
   "scripts": {
-    "build": "npx webpack && zip -r extension.zip dist/ icons/ manifest.json background.js",
+    "build": "rm -f extension.zip && npx webpack && zip -r extension.zip dist/ icons/ manifest.json background.js",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.mjs",
     "check:live": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-live-selectors.mjs",
     "smoke:extension": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/smoke-extension.mjs"
