@@ -74,7 +74,25 @@ for (const fixture of FIXTURES) {
       fixture.matchMarketHtml(["-", "3,20", "4,10"])
     );
     updateMatchTRJ(site);
-    assert.equal(matchDocument.querySelectorAll("#trj-widget").length, 0);
+    const widgets = matchDocument.querySelectorAll("#trj-widget");
+    assert.equal(widgets.length, 1);
+    assert.equal(widgets[0].textContent, "TRJ non calculable : cote suspendue");
+  });
+
+  test(`${fixture.name}: match avec 2 cotes dont une suspendue affiche l'état suspendu`, () => {
+    const document = setDocument(fixture.matchMarketHtml(["-", "2,00"]));
+    updateMatchTRJ(site);
+    const widgets = document.querySelectorAll("#trj-widget");
+    assert.equal(widgets.length, 1);
+    assert.equal(widgets[0].textContent, "TRJ non calculable : cote suspendue");
+  });
+
+  test(`${fixture.name}: match avec 4 issues dont une suspendue retire l'encart`, () => {
+    const document = setDocument(
+      fixture.matchMarketHtml(["-", "3,00", "4,00", "5,00"])
+    );
+    updateMatchTRJ(site);
+    assert.equal(document.querySelectorAll("#trj-widget").length, 0);
   });
 
   test(`${fixture.name}: virgule et point donnent le même TRJ`, () => {
@@ -199,7 +217,20 @@ test("Winamax : le DOM réel d'une page match active expose .bet-group-template 
   assert.equal(read.invalidOdd, false);
 
   updateMatchTRJ(site);
-  const widgets = document.querySelectorAll("#trj-widget");
+  let widgets = document.querySelectorAll("#trj-widget");
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].textContent, `TRJ Calculé : ${calculateTRJ(odds)}`);
+
+  const firstOdd = market.querySelector(site.oddsSelector).querySelector("span");
+  firstOdd.textContent = "-";
+  updateMatchTRJ(site);
+  widgets = document.querySelectorAll("#trj-widget");
+  assert.equal(widgets.length, 1);
+  assert.equal(widgets[0].textContent, "TRJ non calculable : cote suspendue");
+
+  firstOdd.textContent = odds[0];
+  updateMatchTRJ(site);
+  widgets = document.querySelectorAll("#trj-widget");
   assert.equal(widgets.length, 1);
   assert.equal(widgets[0].textContent, `TRJ Calculé : ${calculateTRJ(odds)}`);
 });

@@ -225,4 +225,32 @@ for (const fixture of FIXTURES) {
       assert.equal(element.textContent, `TRJ: ${calculateTRJ(listOdds)}`);
     }
   });
+
+  test(`content.js affiche l'état suspendu puis recalcule sur une page match (${fixture.name})`, async (t) => {
+    const page = await openPage(fixture.matchMarketHtml(ODDS), fixture.matchUrl);
+    t.after(() => page.cleanup());
+    const { document } = page;
+    const widget = () => document.querySelector("#trj-widget");
+
+    await waitFor(
+      () => widget()?.textContent === `TRJ Calculé : ${calculateTRJ(ODDS)}`
+    );
+    assert.equal(document.querySelectorAll("#trj-widget").length, 1);
+
+    const market = document.querySelector(site.matchMarketSelector);
+    const firstOdd = market.querySelector(site.oddsSelector);
+    setOddsText(firstOdd, "-");
+    await waitFor(
+      () => widget()?.textContent === "TRJ non calculable : cote suspendue"
+    );
+    assert.equal(document.querySelectorAll("#trj-widget").length, 1);
+
+    setOddsText(firstOdd, "2,00");
+    const resumedOdds = ["2,00", "3,20", "4,10"];
+    await waitFor(
+      () =>
+        widget()?.textContent === `TRJ Calculé : ${calculateTRJ(resumedOdds)}`
+    );
+    assert.equal(document.querySelectorAll("#trj-widget").length, 1);
+  });
 }

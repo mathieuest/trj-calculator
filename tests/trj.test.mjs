@@ -86,7 +86,18 @@ for (const fixture of FIXTURES) {
 
     oddsElements[0].textContent = "-";
     updateMatchTRJ(site);
-    assert.equal(document.querySelectorAll("#trj-widget").length, 0);
+    widgets = document.querySelectorAll("#trj-widget");
+    assert.equal(widgets.length, 1);
+    assert.equal(widgets[0].textContent, "TRJ non calculable : cote suspendue");
+
+    oddsElements[0].textContent = "2,00";
+    updateMatchTRJ(site);
+    widgets = document.querySelectorAll("#trj-widget");
+    assert.equal(widgets.length, 1);
+    assert.equal(
+      widgets[0].textContent,
+      `TRJ Calculé : ${calculateTRJ(UPDATED_ODDS)}`
+    );
   });
 }
 

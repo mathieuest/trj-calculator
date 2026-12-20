@@ -1,3 +1,9 @@
+export const TRJ_SUSPENDED = {
+  label: "TRJ non calculable :",
+  value: "cote suspendue",
+  color: "#6B7280",
+};
+
 export function getTRJColor(trj) {
   const trjValue = parseFloat(trj);
 
@@ -7,7 +13,9 @@ export function getTRJColor(trj) {
   return "#0000FF"; // Bleu pour situation de surebet
 }
 
-export function createOrUpdateTRJWidget(trj) {
+export function createOrUpdateTRJWidget(trj, options = {}) {
+  const label = options.label || "TRJ Calculé :";
+  const color = options.color || getTRJColor(trj);
   let widget = document.getElementById("trj-widget");
 
   if (!widget) {
@@ -25,10 +33,15 @@ export function createOrUpdateTRJWidget(trj) {
     document.body.appendChild(widget);
   }
 
-  if (widget.dataset.trj === trj) return;
-  widget.dataset.trj = trj;
-  widget.style.backgroundColor = getTRJColor(trj);
-  widget.innerHTML = `<strong>TRJ Calculé :</strong> ${trj}`;
+  const content = `${label} ${trj}`;
+  if (widget.dataset.trj === content) return;
+  widget.dataset.trj = content;
+  widget.style.backgroundColor = color;
+  widget.textContent = "";
+
+  const strong = document.createElement("strong");
+  strong.textContent = label;
+  widget.append(strong, ` ${trj}`);
 }
 
 export function removeTRJWidget() {

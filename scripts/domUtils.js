@@ -1,15 +1,15 @@
 export function readOdds(root, oddsSelector) {
   const odds = [];
-  let invalidOdd = false;
+  let invalidCount = 0;
 
   root.querySelectorAll(oddsSelector).forEach((element) => {
     const value = element.textContent.trim().replace(/\s+/g, "");
     if (isNaN(parseFloat(value.replace(",", ".")))) {
-      invalidOdd = true;
+      invalidCount += 1;
     } else {
       odds.push(value);
     }
   });
 
-  return { odds, invalidOdd };
+  return { odds, invalidOdd: invalidCount > 0, invalidCount };
 }
