@@ -7,7 +7,7 @@ Ce dossier prépare la fiche Chrome Web Store sans rien publier.
 - `screenshots/01-match-betclic.png` : page match Betclic, encart TRJ du marché principal (1280×800).
 - `screenshots/02-liste-winamax.png` : liste Paris sportifs Winamax avec TRJ injecté (1280×800).
 - `screenshots/03-match-unibet.png` : page match Unibet, encart TRJ du marché principal (1280×800).
-- `privacy-policy.md` : politique de confidentialité, publiée via GitHub Pages à l'adresse https://mathieuest.github.io/trj-calculator/.
+- `privacy-policy.md` : politique de confidentialité, publiée via GitHub Pages à l'adresse https://mathieuest.github.io/trj-radar/.
 - `permission-justifications.md` : but unique, justifications des permissions et déclarations de données.
 - `listing.md` : fiche du magasin (nom, résumé, description détaillée, catégorie, captures, assistance).
 
@@ -24,7 +24,7 @@ Les captures ont été réalisées le 19 décembre 2026 dans Chrome for Testing 
 
 ## Avant soumission
 
-1. Renseigner l'URL de la politique de confidentialité dans la fiche : https://mathieuest.github.io/trj-calculator/ (publiée par le workflow `.github/workflows/pages.yml`).
+1. Renseigner l'URL de la politique de confidentialité dans la fiche : https://mathieuest.github.io/trj-radar/ (publiée par le workflow `.github/workflows/pages.yml`).
 2. Générer `extension.zip` avec `npm run build` puis le téléverser.
 3. Reporter le nom, le résumé, la description détaillée et la catégorie de `listing.md` dans l'onglet « Store listing ».
 4. Ajouter les captures dans l'ordre 01, 02, 03.

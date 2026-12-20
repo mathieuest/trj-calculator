@@ -30,7 +30,7 @@ Les sites tiers appliquent leurs propres politiques de confidentialité. TRJ Rad
 
 ## 6. Vos droits
 
-Aucune donnée personnelle n'étant collectée, TRJ Radar ne détient aucune information permettant de vous identifier. Pour toute question, vous pouvez ouvrir une demande sur [github.com/mathieuest/trj-calculator/issues](https://github.com/mathieuest/trj-calculator/issues).
+Aucune donnée personnelle n'étant collectée, TRJ Radar ne détient aucune information permettant de vous identifier. Pour toute question, vous pouvez ouvrir une demande sur [github.com/mathieuest/trj-radar/issues](https://github.com/mathieuest/trj-radar/issues).
 
 ## 7. Modifications
 
