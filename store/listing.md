@@ -45,7 +45,7 @@ Français.
 
 ## URL d'assistance
 
-https://github.com/mathieuest/trj-calculator/issues
+https://github.com/mathieuest/trj-radar/issues
 
 ## Icône du magasin
 
@@ -65,4 +65,4 @@ Tuile promotionnelle 440×280, bannière 1400×560, vidéo.
 
 ## Confidentialité et permissions
 
-Voir `permission-justifications.md` et la politique publiée à l'adresse https://mathieuest.github.io/trj-calculator/.
+Voir `permission-justifications.md` et la politique publiée à l'adresse https://mathieuest.github.io/trj-radar/.

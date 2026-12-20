@@ -2,54 +2,74 @@
 
 **Le TRJ sous vos yeux.**
 
-## Description
+TRJ Radar est une extension Chrome qui affiche le Taux de Retour aux Joueurs (TRJ) des marchés paris sportifs sur Betclic, Winamax et Unibet, directement dans la page consultée.
 
-TRJ Radar affiche automatiquement le Taux de Retour aux Joueurs (TRJ) des marchés paris sportifs sur Betclic, Winamax et Unibet. Sur les pages match, un encart coloré indique le TRJ du marché principal. Dans les listes de matchs, le TRJ s'affiche sur chaque marché pour comparer les cotes en un coup d'œil.
+L'extension est indépendante et non affiliée à Betclic, Winamax ou Unibet.
 
 ## Fonctionnalités
 
-- Calcul automatique du TRJ pour les paris à 2 ou 3 issues.
-- Affichage du TRJ sur la page du match et sur les marchés des listes.
-- Mise à jour automatique des cotes et calcul 100 % local.
+- Calcule le TRJ des marchés à 2 ou 3 issues à partir des cotes affichées.
+- Sur une page match : encart en bas de page avec le TRJ du marché principal.
+- Dans les listes de marchés : TRJ affiché sous chaque marché concerné.
+- Mise à jour automatique quand les cotes changent, sans recharger la page.
+- Code couleur : rouge sous 80 %, orange sous 90 %, vert jusqu'à 100 %, bleu au-dessus de 100 %.
+- Cote suspendue (« - ») : l'encart indique « TRJ non calculable : cote suspendue » ; la liste indique « TRJ: Non calculable ».
+- Calcul 100 % local : aucune donnée n'est collectée, stockée ou transmise.
 
-## Sites supportés
-
-L'extension fonctionne sur les sites de paris suivants :
+## Sites pris en charge
 
 - [Betclic](https://www.betclic.fr/)
-- [Unibet](https://www.unibet.fr/)
 - [Winamax](https://www.winamax.fr/)
+- [Unibet](https://www.unibet.fr/)
 
-## Comment ça fonctionne
+Les scripts de contenu s'exécutent uniquement sur ces trois domaines.
 
-1. **Détection du site :** L'extension détecte automatiquement le site de paris sur lequel vous vous trouvez.
-2. **Extraction des cotes :** L'extension extrait les cotes affichées pour un match spécifique.
-3. **Calcul du TRJ :** Le Taux de Retour aux Joueurs est calculé en fonction des cotes extraites.
-4. **Affichage du TRJ :** Le TRJ calculé est affiché directement sur la page du site, avec une évaluation colorée du TRJ (favorable, correct, défavorable, surebet).
+## Installation dans Chrome
 
-## Installation
+L'extension n'est pas encore publiée sur le Chrome Web Store.
 
-1. Clonez ou téléchargez ce projet.
-2. Ouvrez `chrome://extensions/` dans votre navigateur Chrome.
-3. Activez le mode développeur.
-4. Cliquez sur "Charger l'extension non empaquetée" et sélectionnez le dossier contenant ce projet.
+1. Installer les dépendances : `npm install`
+2. Générer le paquet : `npm run build`
+3. Ouvrir `chrome://extensions/` dans Chrome.
+4. Activer le **mode développeur**.
+5. Cliquer sur **Charger l'extension non empaquetée** et choisir le dossier du dépôt (celui qui contient `manifest.json`).
 
-## Génération de l'extension
+Un clic sur l'icône de l'extension permet aussi d'injecter le script dans l'onglet actif.
 
-1. **Pré-requis :** Avoir Node.js et npm installés.
-2. **Installation des dépendances :** Exécutez `npm install` dans le dossier racine du projet.
-3. **Génération de l'extension :** Exécutez `npx webpack` pour créer le fichier `content.js` dans le dossier `dist`.
-4. **Chargement de l'extension :** Ouvrez `chrome://extensions/`, activez le mode développeur, et chargez le dossier contenant les fichiers générés.
+## Confidentialité
 
-## Utilisation
+TRJ Radar ne collecte aucune donnée personnelle et ne communique avec aucun serveur. Les cotes lues restent dans la page.
 
-- Accédez à l'un des sites de paris pris en charge (Betclic, Unibet, Winamax).
-- Rendez-vous sur la page d'un match.
-- Fonctionne pour les résultats des matchs de Tennis, Football, Basket, Baseball, Beach-volley, Boxe, MMA, Rugby, Volleyball, Badminton et Snooker.
-- Le TRJ est calculé et affiché directement sur la page de l'événement sélectionné.
+Politique de confidentialité : https://mathieuest.github.io/trj-radar/
 
-## Remarques
+## Développement
 
-- L'extension se base sur la structure du DOM des sites pris en charge. Si la structure de ces sites change, l'extension peut nécessiter une mise à jour pour continuer de fonctionner.
-- La compatibilité avec les futures versions de Chrome peut nécessiter des ajustements si les politiques de sécurité changent.
-- TRJ Radar est une extension indépendante, non affiliée à Betclic, Winamax ou Unibet.
+Pré-requis : Node.js 22 ou plus récent et `zip`.
+
+| Commande | Rôle |
+| --- | --- |
+| `npm test` | Lance les tests (unitaire, DOM, contenu, build du bundle). |
+| `npm run build` | Construit `dist/main.js` et crée `extension.zip`. |
+| `npm run check:live` | Vérifie les sélecteurs sur les sites en direct. |
+| `npm run smoke:extension` | Teste l'extension réelle dans Chrome for Testing. |
+
+La CI GitHub Actions lance `npm test` et `npm run build` sur chaque pull request vers `master`.
+
+### Structure du dépôt
+
+- `manifest.json`, `background.js` : manifeste MV3 et service worker.
+- `scripts/` : sélecteurs des sites, lecture des cotes, calcul du TRJ, injection dans la page.
+- `tests/` : tests automatisés et fixtures des trois sites.
+- `store/` : éléments de la fiche Chrome Web Store (politique de confidentialité publiée sur GitHub Pages, justifications des permissions, description, captures).
+- `icons/` : icônes de l'extension.
+- `.github/workflows/` : CI des pull requests et publication de la politique de confidentialité.
+
+## Limites
+
+- L'extension dépend de la structure des pages de Betclic, Winamax et Unibet. Un changement de DOM peut nécessiter une mise à jour des sélecteurs.
+- Sur un match terminé ou sans marché, aucun encart n'est affiché.
+- L'extension affiche une information sur les cotes présentées et ne permet pas de placer de paris.
+
+## Licence
+
+ISC (voir `package.json`).

@@ -69,4 +69,4 @@ Textes prêts à reporter dans le Chrome Web Store Developer Dashboard. Les vers
 - Utilisation ou transfert de données à des fins non liées au but unique : **non**.
 - Utilisation de données pour évaluer la solvabilité ou à des fins de prêt : **non**.
 - Code distant : **non**.
-- URL de la politique de confidentialité : https://mathieuest.github.io/trj-calculator/.
+- URL de la politique de confidentialité : https://mathieuest.github.io/trj-radar/.
