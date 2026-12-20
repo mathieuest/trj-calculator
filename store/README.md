@@ -9,6 +9,7 @@ Ce dossier prépare la fiche Chrome Web Store sans rien publier.
 - `screenshots/03-match-unibet.png` : page match Unibet, encart TRJ du marché principal (1280×800).
 - `privacy-policy.md` : politique de confidentialité, publiée via GitHub Pages à l'adresse https://mathieuest.github.io/trj-calculator/.
 - `permission-justifications.md` : but unique, justifications des permissions et déclarations de données.
+- `listing.md` : fiche du magasin (nom, résumé, description détaillée, catégorie, captures, assistance).
 
 ## À propos des captures
 
@@ -25,6 +26,7 @@ Les captures ont été réalisées le 19 décembre 2026 dans Chrome for Testing 
 
 1. Renseigner l'URL de la politique de confidentialité dans la fiche : https://mathieuest.github.io/trj-calculator/ (publiée par le workflow `.github/workflows/pages.yml`).
 2. Générer `extension.zip` avec `npm run build` puis le téléverser.
-3. Ajouter les captures dans l'ordre 01, 02, 03.
-4. Reporter les textes de `permission-justifications.md` dans les champs correspondants.
-5. Ne cocher aucune catégorie de données collectées.
+3. Reporter le nom, le résumé, la description détaillée et la catégorie de `listing.md` dans l'onglet « Store listing ».
+4. Ajouter les captures dans l'ordre 01, 02, 03.
+5. Reporter les textes de `permission-justifications.md` dans les champs correspondants.
+6. Ne cocher aucune catégorie de données collectées.
