@@ -1,6 +1,6 @@
 # Politique de confidentialité — TRJ Radar
 
-*Dernière mise à jour : 19 décembre 2026*
+*Dernière mise à jour : 20 décembre 2026*
 
 TRJ Radar est une extension Chrome indépendante, non affiliée à Betclic, Winamax ou Unibet.
 
@@ -10,15 +10,15 @@ TRJ Radar ne collecte, ne conserve, ne transmet, ne vend et ne partage aucune do
 
 ## 2. Traitement local des informations
 
-Pour fonctionner, l'extension lit uniquement les cotes et les éléments de marché déjà affichés dans la page ouverte sur l'un des sites pris en charge : `betclic.fr`, `winamax.fr` et `unibet.fr`. Ces informations servent exclusivement à calculer le Taux de Retour aux Joueurs (TRJ) et à afficher le résultat dans la page. Elles ne sont ni enregistrées ni envoyées vers un serveur.
+Pour fonctionner, l'extension lit l'adresse de la page ouverte afin d'identifier le site et la page consultée. Sur les pages prises en charge (`betclic.fr`, `winamax.fr` et `unibet.fr`), elle lit aussi les cotes et les éléments de marché qui y sont déjà affichés. Ces informations servent exclusivement à calculer le Taux de Retour aux Joueurs (TRJ) et à afficher le résultat dans la page. Le résultat reste dans la page : il n'est ni enregistré ni envoyé vers un serveur, et il disparaît au rechargement ou à la fermeture de l'onglet.
 
-L'extension n'accède pas à l'historique de navigation, aux mots de passe, aux cookies, aux autres onglets ni aux autres sites.
+L'extension n'accède pas à l'historique de navigation, aux mots de passe, aux cookies ni aux autres onglets. Sur un site non pris en charge, un clic sur l'icône injecte le script dans l'onglet actif, mais le script s'arrête dès qu'il constate que le site n'est pas pris en charge : il ne lit aucune cote.
 
 ## 3. Permissions utilisées
 
-- `activeTab` : accéder à l'onglet actif uniquement après un clic sur l'icône de l'extension.
-- `scripting` : injecter le script local de calcul dans cet onglet.
-- Accès aux sites : les scripts de contenu s'exécutent exclusivement sur `betclic.fr`, `winamax.fr` et `unibet.fr`.
+- `activeTab` : accéder à l'onglet actif uniquement après un clic volontaire sur l'icône de l'extension.
+- `scripting` : injecter le script local de calcul dans cet onglet après ce clic.
+- Accès aux sites : les scripts de contenu s'exécutent automatiquement uniquement sur `betclic.fr`, `winamax.fr` et `unibet.fr`. Ils lisent les cotes affichées et insèrent le TRJ calculé dans la page.
 
 ## 4. Code distant et services tiers
 
