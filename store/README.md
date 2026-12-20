@@ -7,7 +7,7 @@ Ce dossier prépare la fiche Chrome Web Store sans rien publier.
 - `screenshots/01-match-betclic.png` : page match Betclic, encart TRJ du marché principal (1280×800).
 - `screenshots/02-liste-winamax.png` : liste Paris sportifs Winamax avec TRJ injecté (1280×800).
 - `screenshots/03-match-unibet.png` : page match Unibet, encart TRJ du marché principal (1280×800).
-- `privacy-policy.md` : politique de confidentialité.
+- `privacy-policy.md` : politique de confidentialité, publiée via GitHub Pages à l'adresse https://mathieuest.github.io/trj-calculator/.
 - `permission-justifications.md` : but unique, justifications des permissions et déclarations de données.
 
 ## À propos des captures
@@ -23,7 +23,7 @@ Les captures ont été réalisées le 19 décembre 2026 dans Chrome for Testing 
 
 ## Avant soumission
 
-1. Héberger `privacy-policy.md` à une URL publique (GitHub Pages ou site personnel) et renseigner cette URL dans la fiche.
+1. Renseigner l'URL de la politique de confidentialité dans la fiche : https://mathieuest.github.io/trj-calculator/ (publiée par le workflow `.github/workflows/pages.yml`).
 2. Générer `extension.zip` avec `npm run build` puis le téléverser.
 3. Ajouter les captures dans l'ordre 01, 02, 03.
 4. Reporter les textes de `permission-justifications.md` dans les champs correspondants.
